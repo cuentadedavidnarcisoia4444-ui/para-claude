@@ -1,0 +1,83 @@
+name: Generar APK Android
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Compilar GUITAR AI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Reconstruir los archivos originales de GUITAR AI
+        shell: bash
+        run: |
+          cat \
+            .build-source/part-01.txt \
+            .build-source/part-02.txt \
+            .build-source/part-03.txt \
+            .build-source/part-04.txt \
+            .build-source/part-05a.txt \
+            .build-source/part-05b.txt \
+            .build-source/part-06.txt \
+            .build-source/part-07.txt \
+            .build-source/part-08.txt \
+            .build-source/part-09.txt \
+            | base64 -d > "$RUNNER_TEMP/guitar-ai-source.tar.xz"
+          mkdir -p "$RUNNER_TEMP/guitar-ai-source"
+          tar --exclude=.github -xJf "$RUNNER_TEMP/guitar-ai-source.tar.xz" -C "$RUNNER_TEMP/guitar-ai-source"
+          cp -a "$RUNNER_TEMP/guitar-ai-source/." "$GITHUB_WORKSPACE/"
+          test -f package.json
+          test -f index.html
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+
+      - name: Preparar archivos web
+        run: npm run build
+
+      - name: Crear proyecto Android de Capacitor
+        shell: bash
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Sincronizar y configurar Android
+        run: |
+          npx cap sync android
+          node scripts/patch-android-manifest.mjs
+
+      - name: Compilar APK de depuración
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GUITAR-AI-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
