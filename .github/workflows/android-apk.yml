@@ -26,7 +26,8 @@ jobs:
             .build-source/source-03.txt \
             .build-source/source-04.txt \
             .build-source/source-05.txt \
-            .build-source/source-06.txt \
+            .build-source/source-06a.txt \
+            .build-source/source-06b.txt \
             .build-source/source-07.txt \
             .build-source/source-08.txt \
             .build-source/source-09.txt \
