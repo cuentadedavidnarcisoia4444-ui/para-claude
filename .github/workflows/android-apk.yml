@@ -21,16 +21,18 @@ jobs:
         shell: bash
         run: |
           cat \
-            .build-source/part-01.txt \
-            .build-source/part-02.txt \
-            .build-source/part-03.txt \
-            .build-source/part-04.txt \
-            .build-source/part-05a.txt \
-            .build-source/part-05b.txt \
-            .build-source/part-06.txt \
-            .build-source/part-07.txt \
-            .build-source/part-08.txt \
-            .build-source/part-09.txt \
+            .build-source/source-01.txt \
+            .build-source/source-02.txt \
+            .build-source/source-03.txt \
+            .build-source/source-04.txt \
+            .build-source/source-05.txt \
+            .build-source/source-06.txt \
+            .build-source/source-07.txt \
+            .build-source/source-08.txt \
+            .build-source/source-09.txt \
+            .build-source/source-10.txt \
+            .build-source/source-11.txt \
+            .build-source/source-12.txt \
             | base64 -d > "$RUNNER_TEMP/guitar-ai-source.tar.xz"
           mkdir -p "$RUNNER_TEMP/guitar-ai-source"
           tar --exclude=.github -xJf "$RUNNER_TEMP/guitar-ai-source.tar.xz" -C "$RUNNER_TEMP/guitar-ai-source"
